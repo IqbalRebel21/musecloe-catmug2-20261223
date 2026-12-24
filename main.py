@@ -166,16 +166,21 @@ blob(760, 892, 190, 56, 0.16, 1.7, (196, 140, 84, 150))
 blob(742, 888, 132, 40, 0.18, 4.1, (168, 108, 58, 165))
 blob(150, 918, 104, 44, 0.15, 2.9, (206, 154, 96, 130))
 blob(120, 852, 76, 34, 0.16, 0.9, (214, 166, 106, 110))
-# Masthead stacked on the exposed left wing + columns of print.
-d.text(P(58, 806), "THE", font=font(24), fill=(70, 58, 44))
-d.text(P(50, 840), "MORNING", font=font(20), fill=(70, 58, 44))
-d.text(P(58, 870), "POST", font=font(24), fill=(70, 58, 44))
-line([(56, 908), (176, 902)], (120, 104, 80), 4)
-for col_x, col_y, rows in ((62, 926, 3), (352, 848, 5), (604, 806, 4)):
+# Masthead stacked on the exposed left wing, sized to sit wholly clear
+# of the haunch so no letter is clipped, + columns of print.
+d.text(P(56, 802), "THE", font=font(21), fill=(70, 58, 44))
+d.text(P(52, 832), "MORNING", font=font(16), fill=(70, 58, 44))
+d.text(P(56, 858), "POST", font=font(21), fill=(70, 58, 44))
+line([(56, 894), (150, 889)], (120, 104, 80), 4)
+for col_x, col_y, rows, w0 in ((86, 918, 3, 68), (352, 848, 5, 128),
+                               (604, 806, 4, 128)):
     for r in range(rows):
         yy = col_y + r * 22
-        wdt = 128 - (r % 3) * 18
-        line([(col_x, yy), (col_x + wdt, yy - 3)], (150, 138, 114), 5)
+        wdt = w0 - (r % 3) * 14
+        # Indent the left column row by row, following the paper's
+        # slanted left edge so no print line spills onto the table.
+        x0 = col_x + (r * 9 if w0 < 100 else 0)
+        line([(x0, yy), (x0 + wdt, yy - 3)], (150, 138, 114), 5)
 # A little printed photo box: the mug, in happier times.
 poly([(620, 852), (716, 846), (712, 922), (624, 928)], (226, 216, 196),
      (150, 138, 114), 3)
@@ -183,42 +188,51 @@ poly([(648, 872), (692, 870), (688, 904), (652, 906)], (178, 84, 60), INK, 3)
 line(bez((692, 878), (712, 880), (712, 898), (690, 900)), INK, 4)
 
 # ------------------------------------------------- spill, prints, steam
-# The glossy coffee lake spreading from where the mug will lie.
-blob(756, 920, 214, 46, 0.14, 0.6, COFFEE)
-blob(738, 914, 164, 34, 0.16, 2.2, (112, 64, 32))
-blob(580, 942, 96, 24, 0.18, 5.0, COFFEE)
-for dx, dy, dr in ((520, 918, 13), (486, 946, 9), (930, 884, 11),
-                   (958, 922, 8), (664, 972, 10), (884, 962, 7)):
+# The glossy coffee lake spreading in FRONT of where the mug will lie,
+# wide and low so it stays visible instead of hiding under mug and cat.
+# A flat tongue of coffee runs along the table from the mug's mouth
+# (left, around x=715) into the lake: a puddle, never a floating stick.
+blob(648, 930, 104, 22, 0.16, 5.0, COFFEE)
+blob(800, 910, 178, 35, 0.13, 0.6, COFFEE)
+blob(788, 904, 140, 27, 0.16, 2.2, (112, 64, 32))
+blob(716, 932, 118, 20, 0.15, 3.4, (104, 60, 30))
+for dx, dy, dr in ((540, 922, 12), (506, 946, 8), (950, 888, 9)):
     ell(dx, dy, dr, dr * 0.62, COFFEE)
 # Wet sheen so it reads as fresh liquid, not a brown rug.
-line(bez((612, 902), (680, 884), (770, 884), (846, 902)),
+line(bez((668, 900), (736, 886), (824, 886), (898, 900)),
      (232, 190, 140, 190), 9)
-line(bez((640, 934), (700, 922), (764, 924), (816, 936)),
+line(bez((640, 934), (706, 924), (778, 926), (840, 936)),
      (220, 172, 120, 150), 7)
-ell(700, 898, 26, 7, (255, 226, 180, 200))
+ell(758, 896, 28, 7, (255, 226, 180, 200))
+ell(676, 928, 20, 5, (255, 226, 180, 170))
 
 
 def paw_print(cx, cy, scale, angle, alpha=235):
-    """One incriminating coffee paw print, rotated to its direction."""
-    pad = int(70 * scale)
+    """One incriminating coffee paw print, rotated to its direction.
+
+    A wide main pad with four clearly separated toes, so it reads as a
+    paw print even at thumbnail size and never as scattered beans.
+    """
+    pad = int(78 * scale)
     layer = Image.new("RGBA", (pad * 2 * S, pad * 2 * S), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
-    col = (122, 72, 36) + (alpha,)
-    ld.ellipse(box(pad - 24 * scale, pad - 4 * scale,
-                   pad + 24 * scale, pad + 30 * scale), fill=col)
-    for tx, ty in ((-30, -16), (-11, -26), (11, -26), (30, -16)):
-        ld.ellipse(box(pad + (tx - 9) * scale, pad + (ty - 12) * scale,
-                       pad + (tx + 9) * scale, pad + (ty + 12) * scale),
+    col = (94, 50, 22) + (alpha,)
+    # Main pad: a broad bean, wider than it is tall.
+    ld.ellipse(box(pad - 27 * scale, pad + 2 * scale,
+                   pad + 27 * scale, pad + 38 * scale), fill=col)
+    ld.ellipse(box(pad - 18 * scale, pad - 6 * scale,
+                   pad + 18 * scale, pad + 20 * scale), fill=col)
+    # Four toes fanned above the pad with real gaps between them.
+    for tx, ty in ((-36, -14), (-13, -28), (13, -28), (36, -14)):
+        ld.ellipse(box(pad + (tx - 10) * scale, pad + (ty - 13) * scale,
+                       pad + (tx + 10) * scale, pad + (ty + 13) * scale),
                    fill=col)
     layer = layer.rotate(angle, resample=Image.BICUBIC, expand=False)
     img.paste(layer, (int((cx - pad) * S), int((cy - pad) * S)), layer)
 
 
-# The trail walks away from the spill, straight to the suspect.
-paw_print(898, 976, 0.95, -20)
-paw_print(800, 986, 1.0, 16)
-paw_print(702, 976, 0.94, -14)
-paw_print(612, 988, 0.88, 12, alpha=215)
+# The paw-print trail itself is stamped later, in the foreground after
+# cat and mug, so nothing covers it and it never touches the frame edge.
 
 # ------------------------------------------------------------------ cat
 # Tail first: it curls round the front, tip suspiciously coffee-dipped.
@@ -236,7 +250,9 @@ line(tail[-2:], COFFEE_L, 24)
 ell(430, 742, 238, 208, ORANGE, INK, 7)
 ell(252, 842, 96, 118, ORANGE, INK, 7)          # left haunch
 ell(612, 842, 96, 118, ORANGE, INK, 7)          # right haunch
-ell(430, 772, 150, 168, CREAM)                  # belly
+# Belly shifted right so its left edge hides behind the planted leg:
+# no cream sliver left of the leg and no straight panel edge.
+ell(478, 782, 132, 158, CREAM)                  # belly
 for sx, sy, ln, ang in ((268, 700, 62, 24), (258, 776, 58, 10),
                         (596, 700, 62, -24), (606, 776, 58, -10)):
     dx = ln * math.sin(math.radians(ang))
@@ -245,14 +261,25 @@ for sx, sy, ln, ang in ((268, 700, 62, 24), (258, 776, 58, 10),
 ell(486, 700, 9, 12, COFFEE)
 ell(502, 726, 5, 7, COFFEE_L)
 
-# Front leg planted on the newspaper, beside a print that matches.
-line([(372, 796), (360, 888)], INK, 104)
-line([(372, 796), (360, 888)], ORANGE, 84)
-ell(358, 906, 70, 38, CREAM, INK, 6)
-for tx in (-36, 0, 36):
-    line([(358 + tx, 888), (358 + tx, 912)], INK, 4)
-line([(330, 836), (404, 828)], ORANGE_D, 13)   # leg stripe
-paw_print(206, 974, 0.78, 16, alpha=200)
+# Front leg planted on the newspaper: a long column running from
+# under the chin, in front of the cream belly, straight down to a wide
+# paw fused to its base. No rounded top cap anywhere -- the leg simply
+# disappears behind the head/chest at the top and bears weight on the
+# paw at the bottom, so it cannot read as a capsule stuck on the belly.
+ell(360, 928, 88, 20, (120, 72, 36, 90))        # contact shadow
+# Leg and its side lines run up under the head (drawn later), so the
+# lines emerge from beneath the chin with no abrupt visible ends.
+poly([(334, 560), (392, 560), (402, 904), (320, 904)], ORANGE)
+line(bez((334, 576), (324, 760), (320, 840), (322, 902)), INK, 6)
+line(bez((392, 592), (400, 760), (402, 840), (400, 902)), INK, 6)
+line([(328, 838), (396, 830)], ORANGE_D, 12)   # one leg stripe
+# The planted paw: wide, flat on the paper, fused to the leg above it.
+ell(360, 912, 78, 40, CREAM, INK, 6)
+ell(360, 896, 60, 26, CREAM)                    # fuse paw into leg
+line(bez((296, 898), (326, 878), (394, 878), (424, 898)), INK, 5)
+for tx in (-38, 0, 38):
+    line([(360 + tx, 904), (360 + tx, 930)], INK, 4)
+paw_print(196, 958, 0.66, 12, alpha=205)
 
 # The oath paw: raised high, pads to the viewer, utterly spotless.
 arm = bez((566, 668), (664, 612), (700, 520), (692, 448))
@@ -287,16 +314,20 @@ line(bez((430, 514), (430, 532), (444, 542), (462, 538)), INK, 6)
 ell(322, 508, 30, 17, (248, 170, 150, 130))      # blush
 ell(538, 508, 30, 17, (248, 170, 150, 130))
 
-# The eyes sell it: huge, wet, sliding sideways toward the evidence
-# while the brows climb in wounded disbelief.
+# The eyes sell it: the head faces the viewer dead-on, but both pupils
+# slide hard sideways and down toward the mug on the right -- the one
+# place an innocent cat would never look. Brows climb high in wounded
+# disbelief, inner ends lifted highest, without turning uncanny.
 for ex in (348, 512):
     ell(ex, 404, 56, 66, (255, 252, 244), INK, 6)
-    ell(ex + 16, 414, 36, 46, (88, 168, 96), (46, 96, 56), 4)
-    ell(ex + 22, 418, 17, 30, (30, 26, 24))
-    ell(ex + 10, 392, 11, 14, (255, 255, 255))
-    ell(ex + 30, 438, 6, 8, (255, 255, 255, 220))
-    line(bez((ex - 52, 322), (ex - 18, 296), (ex + 30, 296), (ex + 54, 320)),
-         INK, 9)                                  # raised brow
+    ell(ex + 21, 420, 34, 44, (88, 168, 96), (46, 96, 56), 4)
+    ell(ex + 29, 426, 16, 29, (30, 26, 24))
+    ell(ex + 15, 396, 11, 14, (255, 255, 255))
+    ell(ex + 36, 446, 6, 8, (255, 255, 255, 220))
+    # Raised brow: one clean high arch, no ticks or angles that could
+    # read as anger -- pure wounded innocence.
+    line(bez((ex - 54, 318), (ex - 20, 284), (ex + 28, 282),
+             (ex + 56, 314)), INK, 9)
     line(bez((ex - 56, 384), (ex - 20, 352), (ex + 34, 352), (ex + 56, 386)),
          INK, 7)                                  # upper lid line
 
@@ -310,34 +341,62 @@ for side in (-1, 1):
              (255, 250, 240, 235), 5)
 
 # ------------------------------------------------------------------ mug
-# Drawn upright on its own layer, then tipped over toward the cat.
-mug = Image.new("RGBA", (420 * S, 420 * S), (0, 0, 0, 0))
-md = ImageDraw.Draw(mug)
-md.rounded_rectangle(box(118, 108, 292, 322), radius=int(26 * S),
-                     fill=(196, 64, 52), outline=INK, width=int(7 * S))
-md.rectangle(box(118, 238, 292, 282), fill=(250, 240, 220))
-md.ellipse(box(118, 78, 292, 140), fill=(250, 240, 220),
-           outline=INK, width=int(7 * S))
-md.ellipse(box(138, 90, 272, 128), fill=COFFEE)   # coffee still inside
-md.ellipse(box(162, 98, 224, 112), fill=COFFEE_L)
-# Handle, and a cream paw emblem on the side facing us.
-md.arc(box(262, 168, 368, 278), start=-80, end=82,
-       fill=INK, width=int(34 * S))
-md.arc(box(262, 168, 368, 278), start=-80, end=82,
-       fill=(196, 64, 52), width=int(19 * S))
-md.ellipse(box(186, 176, 240, 218), fill=(250, 240, 220))
-for tx, ty in ((176, 168), (200, 156), (226, 156), (250, 168)):
-    md.ellipse(box(tx - 11, ty - 14, tx + 11, ty + 14), fill=(250, 240, 220))
-mug = mug.rotate(102, resample=Image.BICUBIC, expand=False)
-img.paste(mug, (int((828 - 210) * S), int((838 - 210) * S)), mug)
-d = ImageDraw.Draw(img, "RGBA")
+# Drawn directly in its fallen pose (no rotated upright mug, which left
+# the handle floating detached above the body): mouth open toward the
+# cat on the left, base on the right, handle loop rising from the top
+# side of the body with both ends buried behind it, so the handle is
+# unmistakably attached.
+RED = (196, 64, 52)
+RED_D = (164, 46, 38)
+# Handle first: a thick loop whose lower half the body will cover.
+# PIL ellipse outlines grow inward from the box, so the red stroke is
+# inset 4px inside the ink stroke, leaving a thin outline on BOTH
+# sides instead of a heavy dark ring inside the loop.
+d.ellipse(box(832 - 68, 780 - 48, 832 + 68, 780 + 48),
+          outline=INK, width=int(34 * S))
+d.ellipse(box(832 - 64, 780 - 44, 832 + 64, 780 + 44),
+          outline=RED, width=int(26 * S))
+# Body: a slightly downhill cylinder from mouth (left) to base (right).
+body = [(734, 788), (884, 806), (912, 826), (922, 898), (906, 928),
+        (744, 940), (722, 864)]
+poly(body, RED, INK, 7)
+# Underside shading and a top highlight for roundness.
+poly([(744, 940), (906, 928), (912, 898), (750, 910)], RED_D)
+line(bez((748, 800), (812, 808), (872, 816), (900, 828)),
+     (232, 120, 96, 200), 10)
+# Cream band near the base, then the body outline back over its edges.
+poly([(848, 800), (890, 806), (900, 932), (858, 938)], (250, 240, 220))
+poly(body, None, INK, 7)
+# Cream paw emblem on the side facing us, toes up.
+ell(792, 878, 27, 21, (250, 240, 220))
+for tx, ty in ((758, 852), (782, 842), (808, 842), (830, 852)):
+    ell(tx, ty, 11, 14, (250, 240, 220))
+# Open mouth: cream rim, dark interior, last coffee pooled at its lip.
+ell(728, 864, 35, 77, (250, 240, 220), INK, 7)
+ell(724, 864, 25, 63, (66, 38, 22))
+ell(724, 898, 19, 30, COFFEE)
+ell(720, 910, 12, 15, COFFEE_L)
+line(bez((706, 818), (700, 852), (700, 888), (708, 918)),
+     (255, 248, 232, 220), 6)
 
-# The last of the coffee still escaping, plus fresh steam.
-line(bez((716, 884), (676, 902), (640, 912), (606, 924)), COFFEE, 17)
-line(bez((716, 884), (676, 902), (640, 912), (606, 924)), COFFEE_L, 8)
-for sx, ph in ((668, 0), (726, 2.1)):
-    pts = [(sx + 18 * math.sin(ph + i / 14), 884 - i * 3) for i in range(42)]
-    line(pts, (255, 252, 244, 120), 9)
+# The last of the coffee escaping: a flat glossy tongue lying ON the
+# table, running from the mouth's lower lip into the lake in front.
+blob(676, 934, 78, 19, 0.14, 1.2, COFFEE)
+blob(700, 930, 52, 14, 0.16, 4.4, (112, 64, 32))
+line(bez((634, 930), (672, 922), (712, 924), (742, 932)),
+     (232, 190, 140, 180), 7)
+ell(606, 946, 10, 6, COFFEE)
+ell(572, 932, 8, 5, COFFEE)
+# No steam: thin white curls read as stray sticks at thumbnail size,
+# and the glossy spill already says the coffee was fresh.
+
+# The trail of coffee paw prints, stamped in the foreground on the
+# pale newspaper below the lake, where nothing can cover it and the
+# dark print contrasts with the paper: fully inside the frame, toes
+# up and tilted alternately, walking away from the spill to the cat.
+paw_print(918, 968, 0.62, -14)
+paw_print(822, 974, 0.66, 12)
+paw_print(726, 968, 0.62, -12)
 
 # ----------------------------------------------------------------- save
 out = img.resize((W, H), Image.LANCZOS)
